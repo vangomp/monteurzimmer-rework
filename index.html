@@ -1892,12 +1892,8 @@ function Guest({onAdmin,initialCode}) {
     setBusy(false);
     if(error||!data||data.error){ setBusy(false); toast("Code nicht gefunden","err"); return; }
     const resv=data.reservation||{}; resv.rooms={...(data.room||{}), cleaning_objekte:data.objekt||{}};
-    if (resv.rooms.flat_id) {
-      try {
-        const { data: flatData } = await sb.from("flats").select("*").eq("id", resv.rooms.flat_id).maybeSingle();
-        if (flatData) resv.rooms.flats = flatData;
-      } catch (e) { console.warn(e); }
-    }
+    // 06.12.2026: Wohnung kommt aus get_checkin_reservation (flats ist fuer den oeffentlichen Schluessel gesperrt).
+    if (data.flat) resv.rooms.flats = data.flat;
     setBusy(false);
     setBooking(resv); setGlang(resv.preferred_language||"de"); setCheckedIn(!!data.has_checkin); ciAus(data); };
   useEffect(()=>{ if(initialCode&&initialCode.trim()) lookup(); },[]);
